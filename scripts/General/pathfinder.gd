@@ -7,9 +7,8 @@ var neighbor_positions = WorldMap.HEXAGONAL_NEIGHBOR_DIRECTIONS
 @export var attack_marker: PackedScene
 @export var deploy_marker: PackedScene
 @export var fog: PackedScene
-@export var mixed_marker: PackedScene
 @export var cover_marker: PackedScene
-
+@export var ability_marker: PackedScene
 
 
 var data: UnitData
@@ -17,11 +16,12 @@ var data: UnitData
 var movement_markers = []
 var attack_markers = []
 var deploy_markers = []
-var mixed_markers = []
 var cover_markers = []
+var ability_markers: = []
 
 var reachable_distances = {}
 var attack_distances = {}
+var previous_tiles = {}
 
 const VISION_RANGE: int = 5
 
@@ -36,6 +36,8 @@ func _ready():
 
 func find_reachable_tiles(start: Tile, movement_range: int, flying: bool) -> Array[Node3D]:
 	reachable_distances.clear()
+	previous_tiles.clear()
+	
 	var queue = []
 	var visited = []
 	var reachable_tiles : Array[Node3D]
@@ -83,7 +85,9 @@ func find_reachable_tiles(start: Tile, movement_range: int, flying: bool) -> Arr
 			var movement_cost: int = 1
 			if is_adjacent_to_enemy_melee(current_tile, selected_unit.team):
 				movement_cost += 1
-				
+			
+			previous_tiles[neighbor_tile] = current_tile
+			
 			queue.append({"tile": neighbor_tile, "distance": current_distance + movement_cost})
 			visited.append(neighbor_coords)
 		
@@ -106,10 +110,14 @@ func find_attackable_tiles(start: Tile, attack_range: int, min_attack_range: int
 		
 		if current_distance > attack_range:
 			continue
+		# Melee units can't hit flying units
+		if melee and current_tile.occupier != null and current_tile.occupier.data.FLYING:
+			continue
 		
 		if current_distance >= min_attack_range:
 			var los := get_line_of_sight(start, current_tile, flying)
 			
+			# Terrain blocks LOS for non-flying units
 			if los != LOSResult.BLOCKED or (current_tile.occupier != null and current_tile.occupier.data.FLYING):
 				if current_tile.terrain == null or not current_tile.terrain.blocks_los:
 					if current_tile.occupier == null or current_tile.occupier.team != team:
@@ -141,6 +149,37 @@ func find_attackable_tiles(start: Tile, attack_range: int, min_attack_range: int
 			visited.append(neighbor_coords)
 		
 	return attackable_tiles
+
+
+func find_tiles_in_range(start: Tile, range: int) -> Array[Tile]:
+	var tiles_in_range: Array[Tile] = []
+	var visited = {}
+	var queue = []
+	
+	queue.append({"tile": start, "distance": 0})
+	visited[start] = true
+	
+	while not queue.is_empty():
+		var current = queue.pop_front()
+		var current_tile: Tile = current["tile"]
+		var current_distance: int = current["distance"]
+		
+		if current_distance >= range:
+			continue
+		
+		for neighbor in current_tile.neighbors:
+			if visited.has(neighbor):
+				continue
+			
+			visited[neighbor] = true
+			tiles_in_range.append(neighbor)
+			
+			queue.append({
+				"tile": neighbor,
+				"distance": current_distance + 1
+			})
+	
+	return tiles_in_range
 
 
 func highlight_deployment_tiles(selected_nodes: Array[Tile]):
@@ -200,7 +239,6 @@ func highlight_attack_tiles(selected_nodes: Array[Node3D]):
 	clear_attack_highlight()
 	
 	var attack_tiles: Array[Node3D] = []
-	var mixed_tiles: Array[Node3D] = []
 	var cover_tiles: Array[Node3D] = []
 	
 	var start_tile: Tile = GameManager.interaction.selected_unit.occupied_tile
@@ -211,15 +249,10 @@ func highlight_attack_tiles(selected_nodes: Array[Node3D]):
 			continue
 		
 		if GameManager.interaction.selected_unit.data.FLYING:
-			if reachable_distances.has(tile):
-				mixed_tiles.append(tile)
-			else:
-				attack_tiles.append(tile)
+			attack_tiles.append(tile)
 		else:
 			if get_line_of_sight(start_tile, tile) == LOSResult.PARTIAL_COVER:
 				cover_tiles.append(tile)
-			elif reachable_distances.has(tile):
-				mixed_tiles.append(tile)
 			else:
 				attack_tiles.append(tile)
 		
@@ -235,14 +268,6 @@ func highlight_attack_tiles(selected_nodes: Array[Node3D]):
 						if not cover_tiles.has(neighbor_tile):
 							cover_tiles.append(neighbor_tile)
 						attack_tiles.erase(neighbor_tile)
-						mixed_tiles.erase(neighbor_tile)
-	
-	# Hide movement markers on mixed tiles
-	for tile in mixed_tiles:
-		for marker in movement_markers:
-			if marker.visible and marker.position == tile.position:
-				marker.visible = false
-				break
 	
 	# Hide all markers on cover tiles
 	for tile in cover_tiles:
@@ -254,10 +279,6 @@ func highlight_attack_tiles(selected_nodes: Array[Node3D]):
 			if marker.visible and marker.position == tile.position:
 				marker.visible = false
 				break
-		for marker in mixed_markers:
-			if marker.visible and marker.position == tile.position:
-				marker.visible = false
-				break
 	
 	# Ensure enough attack markers
 	var marker_diff = attack_tiles.size() - attack_markers.size()
@@ -265,13 +286,6 @@ func highlight_attack_tiles(selected_nodes: Array[Node3D]):
 		var new_marker = attack_marker.instantiate()
 		add_child(new_marker)
 		attack_markers.append(new_marker)
-	
-	# Ensure enough mixed markers
-	var mixed_marker_diff = mixed_tiles.size() - mixed_markers.size()
-	for i in range(mixed_marker_diff):
-		var new_marker = mixed_marker.instantiate()
-		add_child(new_marker)
-		mixed_markers.append(new_marker)
 	
 	# Ensure enough cover markers
 	var cover_marker_diff = cover_tiles.size() - cover_markers.size()
@@ -283,9 +297,6 @@ func highlight_attack_tiles(selected_nodes: Array[Node3D]):
 	for marker in attack_markers:
 		marker.visible = false
 	
-	for marker in mixed_markers:
-		marker.visible = false
-	
 	for marker in cover_markers:
 		marker.visible = false
 	
@@ -293,11 +304,6 @@ func highlight_attack_tiles(selected_nodes: Array[Node3D]):
 	for i in range(attack_tiles.size()):
 		attack_markers[i].position = attack_tiles[i].position
 		attack_markers[i].visible = true
-	
-	# Display mixed markers
-	for i in range(mixed_tiles.size()):
-		mixed_markers[i].position = mixed_tiles[i].position
-		mixed_markers[i].visible = true
 	
 	# Display cover markers
 	for i in range(cover_tiles.size()):
@@ -309,12 +315,36 @@ func clear_attack_highlight():
 	if attack_markers.size() > 0:
 		for m in attack_markers:
 			m.visible = false
-	if mixed_markers.size() > 0:
-		for n in mixed_markers:
-			n.visible = false
 	if cover_markers.size() > 0:
 		for p in cover_markers:
 			p.visible = false
+
+
+func highlight_ability_tiles(tiles: Array[Tile]):
+	clear_ability_highlight()
+	
+	for tile in tiles:
+		var marker = ability_marker.instantiate()
+		tile.add_child(marker)
+		ability_markers.append(marker)
+
+
+func clear_ability_highlight():
+	for marker in ability_markers:
+		marker.queue_free()
+	
+	ability_markers.clear()
+
+
+func get_movement_path(destination: Tile) -> Array[Tile]:
+	var path: Array[Tile] = []
+	var current = destination
+	
+	while previous_tiles.has(current):
+		path.push_front(current)
+		current = previous_tiles[current]
+	
+	return path
 
 
 func setup_fog():
@@ -335,9 +365,6 @@ func update_fog():
 	for unit in GameManager.units_by_id.values():
 		if unit.team != GameManager.local_team:
 			continue
-		if unit.occupied_tile == null:
-			print("FOG: friendly unit has no occupied_tile")
-			continue
 		
 		if unit.data.FLYING: 
 			flying = true
@@ -355,11 +382,26 @@ func update_fog():
 		tile.fog.visible = tile not in visible_tiles and tile not in deployment_tiles
 	
 	# Unit visibility
+	var update_tracker = false
+	
 	for unit in GameManager.units_by_id.values():
 		if unit.team == GameManager.local_team:
 			unit.visible = true
-		else:
-			unit.visible = not unit.occupied_tile.fog.visible
+			continue
+		
+		var is_visible = not unit.occupied_tile.fog.visible
+		unit.visible = is_visible
+		
+		if is_visible and not GameManager.turn_order_list.has(unit):
+			GameManager.add_unit_to_turn_order(unit)
+			update_tracker = true
+		
+		elif not is_visible and GameManager.turn_order_list.has(unit):
+			GameManager.turn_order_list.erase(unit)
+			update_tracker = true
+	
+	if update_tracker:
+		GameManager.hud.update_time_track()
 	
 	# Terrain visibility
 	for tile in WorldMap.map_as_dict.values():
@@ -377,6 +419,7 @@ func find_visible_tiles(start: Tile, vision_range: int, flying: bool) -> Array[T
 		"distance": 0
 	})
 	visited.append(start)
+	
 	
 	while queue.size() > 0:
 		var current = queue.pop_front()

@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://c7cq0lnlna825"]
+
+[ext_resource type="FontVariation" uid="uid://b32ynkefuyblc" path="res://assets/Fonts/Spaced_out_Stamped.tres" id="1_jmbv0"]
+[ext_resource type="Script" uid="uid://txr7ytfvcei4" path="res://scripts/General/tooltip.gd" id="1_xvfs3"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mf2rh"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.12156863, 0.14509805, 0.16470589, 0.7058824)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.11119684, 0.11119687, 0.11119675, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="Tooltip" type="PanelContainer" unique_id=1128278387]
+custom_minimum_size = Vector2(500, 120)
+custom_maximum_size = Vector2(600, -1)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -1.0
+offset_right = -1420.0
+offset_bottom = -961.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mf2rh")
+script = ExtResource("1_xvfs3")
+
+[node name="Box" type="VBoxContainer" parent="." unique_id=1362300329]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Keyword" type="RichTextLabel" parent="Box" unique_id=2070170245]
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/normal_font = ExtResource("1_jmbv0")
+theme_override_font_sizes/normal_font_size = 48
+bbcode_enabled = true
+text = "Tooltip popup"
+fit_content = true
+
+[node name="Info" type="RichTextLabel" parent="Box" unique_id=1859518927]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.89059, 0.89059, 0.89059013, 1)
+theme_override_fonts/normal_font = ExtResource("1_jmbv0")
+theme_override_font_sizes/normal_font_size = 36
+bbcode_enabled = true
+text = "Tooltip info"
+fit_content = true

@@ -2,7 +2,9 @@ extends Node
 
 enum GameState {
 	DEPLOYMENT,
-	TURN
+	TURN,
+	ATTACK,
+	ABILITY
 }
 
 var game_state = GameState.TURN
@@ -12,6 +14,7 @@ var turn_counter = 1
 var can_attack: bool = true
 var army_list: Array[UnitData] = []
 var master_unit_list: Array[Unit] = []
+var turn_order_list: Array[Unit] = []
 
 var current_unit_index: int = 0
 
@@ -20,23 +23,27 @@ var units_by_id = {}
 var unit_scene = preload("res://scenes/Units/prototype_unit.tscn")
 
 var deployment_rows: Vector2
-const DEPLOYMENT_DEPTH := 12
+const DEPLOYMENT_DEPTH := 10
 
 var deploy_status = {
 	Unit.TeamStatus.TEAM_1: false,
 	Unit.TeamStatus.TEAM_2: false
 }
 
+var current_round: int = 0
+var team_1_score: int = 0
+var team_2_score: int = 0
+
 
 @onready var hud: HUD
 @onready var interaction: INTERACTION
 @onready var p_finder: PATHFINDER
 @onready var camera: CAMERA
+@onready var world: WORLD
 
 
 func setup_deployment_zone():
 	deployment_rows = get_deployment_rows()
-	print("Deployment rows: ", deployment_rows)
 
 
 func get_deployment_rows() -> Vector2:
@@ -126,6 +133,9 @@ func start_game(picker: int):
 	hud.deploy_panel.visible = false
 	set_current_unit(current_unit_index)
 	p_finder.clear_deployment_highlight()
+	hud.initialize_time_track()
+	hud.show_buttons()
+	
 
 
 func generate_unit_id() -> int:
@@ -145,11 +155,13 @@ func send_world_seed(seed: int):
 	world_gen.start_generation(seed)
 
 
-# Deployment logic
 func request_deploy_unit(unit_type: UnitData, tile: Tile):
 	if tile == null:
 		return
 	if game_state != GameState.DEPLOYMENT:
+		return
+	if tile.occupier != null or tile.terrain != null:
+		print("Tile is occupied")
 		return
 	if not is_deployment_tile(tile, local_team):
 		print("Tile is outside deployment zone")
@@ -165,16 +177,22 @@ func request_deploy_unit(unit_type: UnitData, tile: Tile):
 func deploy_unit(
 	unit_path: String,
 	grid_position: Vector2,
-	team: Unit.TeamStatus
+	team: Unit.TeamStatus,
+	health_multiplier: float = 1.0
 ):
+	
 	var unit_type: UnitData = load(unit_path)
 	var unit: Unit = UnitDatabase.UNIT_SCENE.instantiate()
 	unit.data = unit_type
+	
 	
 	unit.unit_id = generate_unit_id()
 	get_tree().current_scene.add_child(unit)
 	units_by_id[unit.unit_id] = unit
 	master_unit_list.append(unit)
+	
+	if team == local_team:
+		turn_order_list.append(unit)
 	
 	unit.team = team
 	unit.update_team_color()
@@ -182,8 +200,12 @@ func deploy_unit(
 	var tile: Tile = WorldMap.map_as_dict[grid_position]
 	unit.place_unit(tile.position, tile)
 	
-	if team == local_team:
-		hud.remove_unit()
+	unit.health_remaining = floori(unit.total_health * health_multiplier)
+	unit.update_health()
+	
+	if game_state == GameState.DEPLOYMENT:
+		if team == local_team:
+			hud.remove_unit()
 	p_finder.update_fog()
 
 
@@ -212,15 +234,22 @@ func request_move_unit(unit: Unit, tile: Tile, distance: int):
 		print("Cannot move, unit has already moved before shooting")
 		return
 	
+	var path_tiles = p_finder.get_movement_path(tile)
+	var path_coords: Array[Vector2] = []
+	
+	for path in path_tiles:
+		path_coords.append(path.pos_data.grid_position)
+	
 	move_unit.rpc(
 		unit.unit_id,
 		tile.pos_data.grid_position,
-		distance
+		distance,
+		path_coords
 	)
 
 
 @rpc("any_peer", "call_local", "reliable")
-func move_unit(unit_id: int, grid_position: Vector2, distance: int):
+func move_unit(unit_id: int, grid_position: Vector2, distance: int, path_coords: Array[Vector2]):
 	var unit = get_unit_by_id(unit_id)
 	if unit == null:
 		return
@@ -229,21 +258,27 @@ func move_unit(unit_id: int, grid_position: Vector2, distance: int):
 	if tile == null:
 		return
 	
-	unit.place_unit(tile.position, tile)
+	var path: Array[Tile] = []
+	
+	for coords in path_coords:
+		if not WorldMap.map_as_dict.has(coords):
+			return
+		path.append(WorldMap.map_as_dict[coords])
+	
+	await unit.move_along_path(path, 0.3)
+	
 	unit.movement_remaining -= distance
 	unit.has_moved = true
 	
 	if unit.team == local_team:
-		interaction.select_unit(unit)
+		interaction.movement_mode()
 	
 	p_finder.update_fog.rpc()
 
 
 # Attacking logic
 func request_attack(attacker: Unit, target: Unit):
-	if attacker == null:
-		return
-	if target == null:
+	if attacker == null or target == null:
 		return
 	if attacker.team != local_team:
 		print("Cannot attack with enemy units")
@@ -260,7 +295,7 @@ func request_attack(attacker: Unit, target: Unit):
 	if attacker.has_attacked:
 		print("Unit is out of attacks")
 		return
-		
+	
 	var accuracy = attacker.data.accuracy
 	var damage = attacker.data.damage
 	var pen = attacker.data.armor_pen
@@ -347,15 +382,23 @@ func attack_unit(
 			if result.wound:
 				print("Attack hit!")
 				if result.crit:
-					damage = result.damage * 1.5
+					damage = floori(result.damage * 1.5)
 				target.health_remaining -= damage
 				target.update_health()
+				if attacker.data.LIFEBLOOD:
+					var health_gained = floori(damage * 0.5)
+					attacker.health_remaining = min((attacker.health_remaining + health_gained), attacker.total_health)
+					attacker.update_health()
 			
 			else:
-				damage = result.damage * 0.5
+				damage = floori(result.damage * 0.5)
 				target.health_remaining -= damage
 				target.update_health()
 				print("Attack blocked")
+				if attacker.data.LIFEBLOOD:
+					var health_gained = floori(damage * 0.5)
+					attacker.health_remaining = min((attacker.health_remaining + health_gained), attacker.total_health)
+					attacker.update_health()
 		else:
 			print("Attack missed")
 		
@@ -376,16 +419,54 @@ func get_unit_by_id(unit_id: int) -> Unit:
 	return null
 
 
+@rpc("any_peer", "call_local", "reliable")
 func end_turn():
 	var current_unit = master_unit_list[current_unit_index]
-	if current_unit.team != local_team:
+	
+	if turn_order_list.has(current_unit):
+		turn_order_list.push_back(turn_order_list.pop_front())
+		hud.update_time_track()
+	
+	hud.get_node("Buttons/VBox/AttackToggle").button_pressed = false
+	hud.get_node("Buttons/VBox/AbilityToggle").button_pressed = false
+	game_state = GameState.TURN
+	interaction.deselect()
+	
+	if not multiplayer.is_server():
 		return
-		
+	
 	var next_index = current_unit_index + 1
+	
+	# End of round functions
 	if next_index >= master_unit_list.size():
 		next_index = 0
-	interaction.deselect()
+		score_objectives(world.master_objectve_list)
+		current_round += 1
+		hud.next_round.rpc(current_round)
+		hud.update_scores.rpc(team_1_score, team_2_score)
+	
 	set_current_unit.rpc(next_index)
+
+
+func score_objectives(objectives: Array):
+	for objective in objectives:
+		var team_1_scorers = []
+		var team_2_scorers = []
+		
+		for tile in objective:
+			if tile.occupier:
+				var unit = tile.occupier
+				if unit.team == Unit.TeamStatus.TEAM_1:
+					team_1_scorers.append(unit)
+				else:
+					team_2_scorers.append(unit)
+		
+		if team_1_scorers.size() > team_2_scorers.size():
+			team_1_score += 5
+		elif team_2_scorers.size() > team_1_scorers.size():
+			team_2_score += 5
+		else:
+			continue
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -400,9 +481,17 @@ func set_current_unit(index: int):
 	unit.attacks_remaining = unit.data.attacks
 	can_attack = true
 	
+	# Start of turn effects
+	if unit.data.turn_start_passive != null:
+		unit.data.turn_start_passive.trigger_passive(unit)
+	
+	unit.update_status_effects()
+	
 	if unit.team == local_team:
 		var tile_spot = unit.occupied_tile.position
+		game_state = GameState.TURN
 		interaction.select_unit(unit)
+		interaction.movement_mode()
 		camera.camera_to_unit(tile_spot)
 
 
@@ -419,3 +508,25 @@ func start_deployment():
 	
 	game_state = GameState.DEPLOYMENT
 	get_tree().change_scene_to_file("res://scenes/GameScene.tscn")
+
+
+func add_unit_to_turn_order(new_unit: Unit):
+	if turn_order_list.has(new_unit):
+		return
+	
+	turn_order_list.append(new_unit)
+	
+	var ordered_list: Array[Unit] = []
+	var count = master_unit_list.size()
+	
+	if count == 0:
+		return
+	
+	for i in range(count):
+		var index = (current_unit_index + i) % count
+		var unit = master_unit_list[index]
+		
+		if turn_order_list.has(unit):
+			ordered_list.append(unit)
+	
+	turn_order_list = ordered_list

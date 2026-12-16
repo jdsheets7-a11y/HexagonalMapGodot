@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="UnitData" format=3 uid="uid://cwfusa5diail1"]
+
+[ext_resource type="Script" uid="uid://cgwwpc3udlsdg" path="res://scripts/Units/UnitData.gd" id="1_cysd0"]
+[ext_resource type="Resource" uid="uid://bn8cxrn8iip6c" path="res://Resources/Units/Abilites/AbilityResources/SummonZombie.tres" id="1_v0tsf"]
+[ext_resource type="Resource" uid="uid://ba6fuurfp0oc1" path="res://Resources/Units/Abilites/AbilityResources/UndeadRegen.tres" id="3_equ3t"]
+
+[resource]
+script = ExtResource("1_cysd0")
+unit_name = "Necromancer"
+health_per_troop = 36
+troops = 1
+movement_range = 2
+speed = 21
+accuracy = 65
+damage = 8
+armor_pen = 4
+attacks = 1
+attack_range = 3
+min_attack_range = 1
+armor = 2
+point_cost = 24
+ability = ExtResource("1_v0tsf")
+turn_start_passive = ExtResource("3_equ3t")
+faction = 2
+metadata/_custom_type_script = "uid://cgwwpc3udlsdg"

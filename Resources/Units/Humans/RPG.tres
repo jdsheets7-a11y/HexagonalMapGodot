@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_vbano")
 unit_name = "RPG"
-health_per_troop = 10
+health_per_troop = 12
 troops = 1
 movement_range = 3
 speed = 45

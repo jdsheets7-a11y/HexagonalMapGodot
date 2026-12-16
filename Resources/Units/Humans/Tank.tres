@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1_h6shk")
 unit_name = "Tank"
-health_per_troop = 40
+health_per_troop = 44
 troops = 1
 movement_range = 2
-speed = 20
+speed = 25
 accuracy = 75
 damage = 22
 armor_pen = 4

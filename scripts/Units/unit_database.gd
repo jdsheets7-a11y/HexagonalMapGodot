@@ -21,6 +21,13 @@ const AUTO_CANNON = preload("res://Resources/Units/Robots/Auto_Cannon.tres")
 const DRONE = preload("res://Resources/Units/Robots/Drone.tres")
 
 
+#Undead
+const NECROMANCER = preload("res://Resources/Units/Undead/Necromancer.tres")
+const SKELLY_ARCHERS = preload("res://Resources/Units/Undead/Skelly Archers.tres")
+const WRAITHS = preload("res://Resources/Units/Undead/Wraiths.tres")
+const ZOMBIE = preload("res://Resources/Units/Undead/Zombie.tres")
+
+
 static var unit_catalog := {
 	#Humans
 	"RPG": RPG,
@@ -36,7 +43,14 @@ static var unit_catalog := {
 	"LAZER_MECH": LAZER_MECH,
 	"AUTO_CANNON": AUTO_CANNON,
 	"DESTROYER": DESTROYER,
-	"DRONE": DRONE
+	"DRONE": DRONE,
+	
+	
+	#Undead
+	"NECROMANCER": NECROMANCER,
+	"SKELLY_ARCHERS": SKELLY_ARCHERS,
+	"WRAITHS": WRAITHS,
+	"ZOMBIE": ZOMBIE
 }
 
 

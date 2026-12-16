@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bwfgevyfcayb2"]
 
-[ext_resource type="Script" uid="uid://btpnta3u13ayo" path="res://scripts/army_builder.gd" id="1_ayooa"]
+[ext_resource type="Script" uid="uid://btpnta3u13ayo" path="res://scripts/General/army_builder.gd" id="1_ayooa"]
 [ext_resource type="Theme" uid="uid://b1q5dev6y6ysl" path="res://Themes/button.tres" id="1_cp7qe"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vdmbh"]
@@ -167,6 +167,13 @@ theme = ExtResource("1_cp7qe")
 theme_override_font_sizes/font_size = 64
 text = "Robots"
 
+[node name="Undead" type="Button" parent="ArmyPickerPanel/ArmyPicker" unique_id=1405485982]
+custom_minimum_size = Vector2(350, 120)
+layout_mode = 2
+theme = ExtResource("1_cp7qe")
+theme_override_font_sizes/font_size = 64
+text = "Undead"
+
 [node name="MainMenuButton" type="Button" parent="ArmyPickerPanel" unique_id=499628605]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 1
@@ -185,4 +192,5 @@ text = "Main Menu
 [connection signal="pressed" from="HBoxContainer/UnitPanel/VBoxContainer/HBoxContainer/Save" to="." method="_on_save_pressed"]
 [connection signal="pressed" from="ArmyPickerPanel/ArmyPicker/Humans" to="." method="_on_humans_pressed"]
 [connection signal="pressed" from="ArmyPickerPanel/ArmyPicker/Robots" to="." method="_on_robots_pressed"]
+[connection signal="pressed" from="ArmyPickerPanel/ArmyPicker/Undead" to="." method="_on_undead_pressed"]
 [connection signal="pressed" from="ArmyPickerPanel/MainMenuButton" to="." method="_on_main_menu_button_pressed"]

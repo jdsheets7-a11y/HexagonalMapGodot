@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="UnitData" format=3 uid="uid://b2e6tki7gvum4"]
+
+[ext_resource type="Script" uid="uid://cgwwpc3udlsdg" path="res://scripts/Units/UnitData.gd" id="1_a4adm"]
+[ext_resource type="Resource" uid="uid://ba6fuurfp0oc1" path="res://Resources/Units/Abilites/AbilityResources/UndeadRegen.tres" id="2_f8kj5"]
+
+[resource]
+script = ExtResource("1_a4adm")
+unit_name = "Zombie"
+health_per_troop = 11
+troops = 3
+movement_range = 2
+speed = 20
+accuracy = 33
+damage = 5
+armor_pen = 1
+attacks = 1
+attack_range = 1
+min_attack_range = 1
+armor = 2
+point_cost = 5
+turn_start_passive = ExtResource("2_f8kj5")
+faction = 2
+INFANTRY = true
+MELEE = true
+metadata/_custom_type_script = "uid://cgwwpc3udlsdg"

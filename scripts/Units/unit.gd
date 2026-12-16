@@ -8,14 +8,19 @@ var movement_remaining: int
 var attacks_remaining: int
 var troops_remaining: int
 var total_health: int
+var status_effects: Array[StatusEffect] = []
 
 @export var has_moved: bool = false
 @export var has_attacked: bool = false
+@export var has_used_ability: bool = false
+@export var can_use_ability: bool = true
 @export var team = TeamStatus.TEAM_1
 @export var active_keywords: Array = []
 
 var occupied_tile: Tile
 var unit_id: int = -1
+
+
 
 enum TeamStatus {TEAM_1, TEAM_2}
 
@@ -39,7 +44,6 @@ func initialize():
 	troops_remaining = data.troops
 	
 	data.update_keywords_ordered()
-	print(data.keywords_ordered)
 	
 	for keyword in data.keywords_ordered:
 		if data.keywords_ordered[keyword]:
@@ -90,3 +94,34 @@ func update_health():
 		GameManager.units_by_id.erase(unit_id)
 		
 		queue_free()
+
+
+func move_along_path(path: Array[Tile], duration: float):
+	if path.is_empty():
+		return
+	
+	var destination = path.back()
+	leave_tile()
+	occupy_tile(destination)
+	
+	var tween = create_tween()
+	for tile in path:
+		tween.tween_property(self, "position", tile.position, duration)
+	await tween.finished
+
+
+func add_status_effect(effect: StatusEffect):
+	status_effects.append(effect)
+	effect.apply(self)
+
+func remove_status_effect(effect: StatusEffect):
+	status_effects.erase(effect)
+	effect.remove(self)
+
+
+func update_status_effects():
+	for effect in status_effects.duplicate():
+		effect.duration -= 1
+		
+		if effect.duration <= 0:
+			remove_status_effect(effect)

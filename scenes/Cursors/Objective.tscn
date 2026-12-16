@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://xfek7g63xh87"]
+
+[ext_resource type="PackedScene" uid="uid://d3um0uo16mcbf" path="res://assets/Meshes/hex_overlay.glb" id="1_tnde4"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gk3ny"]
+albedo_color = Color(0.09727726, 0.24043292, 0.18272269, 1)
+
+[node name="AttackHexOverlay" unique_id=245611172 instance=ExtResource("1_tnde4")]
+transform = Transform3D(1, 0, 0, 0, 0.8, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Hex_Overlay" parent="." index="0" unique_id=788747158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = SubResource("StandardMaterial3D_gk3ny")

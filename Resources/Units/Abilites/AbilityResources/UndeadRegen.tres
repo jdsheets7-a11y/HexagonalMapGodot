@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="UndeadRegen" format=3 uid="uid://ba6fuurfp0oc1"]
+
+[ext_resource type="Script" uid="uid://bu4xhbilelqhm" path="res://Resources/Units/Abilites/AbilityScripts/UndeadRegen.gd" id="1_1xfci"]
+
+[resource]
+script = ExtResource("1_1xfci")
+regen_amount = 3
+ability_name = "Undead Regen"
+description = "All Undead units regain 3 health at the start of their turn"
+metadata/_custom_type_script = "uid://bt135ixdobgqr"

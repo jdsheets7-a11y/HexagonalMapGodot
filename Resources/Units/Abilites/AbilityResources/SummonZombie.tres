@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SummonSpell" format=3 uid="uid://bn8cxrn8iip6c"]
+
+[ext_resource type="Script" uid="uid://c77aa5gipa43u" path="res://Resources/Units/Abilites/AbilityScripts/SummonSpell.gd" id="1_mtclg"]
+[ext_resource type="Resource" uid="uid://b2e6tki7gvum4" path="res://Resources/Units/Undead/Zombie.tres" id="2_bkgq4"]
+
+[resource]
+script = ExtResource("1_mtclg")
+summoned_unit = ExtResource("2_bkgq4")
+summon_range = 2
+ability_name = "Summon Zombie"
+description = "Spawn a half health zombie"
+metadata/_custom_type_script = "uid://c77aa5gipa43u"

@@ -5,15 +5,15 @@
 [resource]
 script = ExtResource("1_5deje")
 unit_name = "Rippers"
-health_per_troop = 10
+health_per_troop = 8
 troops = 5
 movement_range = 5
 speed = 80
 accuracy = 50
-damage = 8
+damage = 7
 attacks = 1
 attack_range = 1
-point_cost = 5
+point_cost = 7
 faction = 1
 INFANTRY = true
 MELEE = true

@@ -1,4 +1,5 @@
 extends Node
+class_name WORLD
 
 @export var settings: GenerationSettings
 
@@ -9,11 +10,39 @@ extends Node
 
 @export var proto_unit: PackedScene
 @export var wall_scene: PackedScene
+@export var objective_scene: PackedScene
 
+
+var wall_array: Array[Vector2] = [
+	Vector2(0, 1), Vector2(0, 2), Vector2(0, 3), Vector2(-1, 3),
+	Vector2(0, -1), Vector2(0, -2), Vector2(0, -3), Vector2(1, -4),
+	Vector2(4, 3), Vector2(5, 3), Vector2(6, 4), Vector2(7, 4),
+	Vector2(-7, -3), Vector2(-6, -2), Vector2(-5, -3), Vector2(-4, -2),
+	Vector2(-8, 4), Vector2(-7, 4), Vector2(-5, 3),
+	Vector2(5, -4), Vector2(6, -3), Vector2(7, -2), Vector2(6, -1),
+	Vector2(-3, -6), Vector2(-2, -6), Vector2(4, 7), Vector2(5, 7),
+	Vector2(-5, 7), Vector2(-4, 7), Vector2(-3, 7),
+	Vector2(2, 5), Vector2(-6, 1), Vector2(3, -1), Vector2(8, 1)
+	]
+
+var objective_1_vectors: Array[Vector2] = [
+	Vector2(6, 0), Vector2(6, -1), Vector2(7, -1), Vector2(7, 0),
+	Vector2(6, 1), Vector2(5, 0), Vector2(5, -1)
+]
+
+var objective_2_vectors: Array[Vector2] = [
+	Vector2(-6, 0), Vector2(-6, -1), Vector2(-7, -1), Vector2(-7, 0),
+	Vector2(-6, 1), Vector2(-5, 0), Vector2(-5, -1)
+]
+
+var objective_1_tiles: Array[Tile] = []
+var objective_2_tiles: Array[Tile] = []
+var master_objectve_list: = [objective_1_tiles, objective_2_tiles]
 
 
 
 func _ready() -> void:
+	GameManager.world = self
 	#init_seed()
 	#GameManager.send_world_seed.rpc(settings.map_seed)
 	if multiplayer.is_server():
@@ -25,6 +54,7 @@ func _ready() -> void:
 		
 		GameManager.setup_deployment_zone()
 		show_deployment_zone()
+
 
 
 func start_generation(seed: int):
@@ -54,18 +84,15 @@ func generate_world():
 	var mapper = GridMapper.new()
 	var positions = mapper.calculate_map_positions(settings)
 	
-	
 	## Create the tiles
 	var factory = TileFactory.new()
 	factory.init_factory(settings, tile_parent)
 	var map = factory.create_map(positions)
 	WorldMap.set_map(map)
 	
-	
 	## Fill all gaps
 	if settings.modify_height:
 		factory.modify_terrain()
-	
 	
 	## Spawn villages
 	if settings.spawn_villages:
@@ -90,19 +117,6 @@ func show_deployment_zone():
 	p_finder.setup_fog()
 
 
-var wall_array: Array[Vector2] = [
-	Vector2(0, 1), Vector2(0, 2), Vector2(0, 3), Vector2(-1, 3),
-	Vector2(0, -1), Vector2(0, -2), Vector2(0, -3), Vector2(1, -4),
-	Vector2(4, 3), Vector2(5, 3), Vector2(6, 4), Vector2(7, 4),
-	Vector2(-7, -3), Vector2(-6, -2), Vector2(-5, -3), Vector2(-4, -2),
-	Vector2(-8, 4), Vector2(-7, 4), Vector2(-5, 3),
-	Vector2(5, -4), Vector2(6, -3), Vector2(7, -2), Vector2(6, -1),
-	Vector2(-3, -6), Vector2(-2, -6), Vector2(4, 7), Vector2(5, 7),
-	Vector2(-5, 7), Vector2(-4, 7), Vector2(-3, 7),
-	Vector2(2, 5), Vector2(-6, 1), Vector2(3, -1), Vector2(8, 1)
-	]
-
-
 func generate_authored_world():
 	var mapper = GridMapper.new()
 	var positions = mapper.calculate_map_positions(settings)
@@ -115,7 +129,10 @@ func generate_authored_world():
 	
 	for wall in wall_array:
 		place_test_wall(wall)
-
+	for spot in objective_1_vectors:
+		create_objective(spot, objective_1_tiles)
+	for spot2 in objective_2_vectors:
+		create_objective(spot2, objective_2_tiles)
 
 
 func place_test_wall(location: Vector2):
@@ -125,3 +142,11 @@ func place_test_wall(location: Vector2):
 	tile.terrain = wall.terrain
 	tile.terrain_object = wall
 	tile_parent.add_child(wall)
+
+
+func create_objective(vector: Vector2, objective: Array[Tile]):
+	var tile: Tile = WorldMap.map_as_dict[vector]
+	objective.append(tile)
+	
+	var new_objective = objective_scene.instantiate()
+	tile.add_child(new_objective)

@@ -17,11 +17,14 @@ class_name UnitData
 @export var point_cost: int
 @export var model: PackedScene
 @export var icon: Texture2D
+@export var ability: Ability
+@export var turn_start_passive: Ability
 
 
 enum Faction {
 	HUMAN,
-	ROBOT
+	ROBOT,
+	UNDEAD
 }
 
 @export var faction = Faction.HUMAN
@@ -38,6 +41,7 @@ enum Faction {
 @export var BULKY2: bool
 @export var IMPACT: bool
 @export var FLYING: bool
+@export var LIFEBLOOD: bool
 
 var keywords_ordered: Dictionary = {}
 
@@ -46,12 +50,13 @@ func update_keywords_ordered():
 		"FLYING": FLYING,
 		"MELEE": MELEE,
 		"INFANTRY": INFANTRY,
-		"CONTROL":CONTROL,
-		"NIMBLE":NIMBLE,
+		"CONTROL": CONTROL,
+		"NIMBLE": NIMBLE,
 		"SCOUT": SCOUT,
 		"IMPACT": IMPACT,
 		"EVASIVE": EVASIVE,
-		"EVASIVE2": EVASIVE2,
+		"EVASIVE+": EVASIVE2,
 		"BULKY": BULKY,
-		"BULKY2": BULKY2
+		"BULKY+": BULKY2,
+		"LIFEBLOOD": LIFEBLOOD
 		}

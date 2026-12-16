@@ -15,11 +15,13 @@ func _on_humans_pressed() -> void:
 	load_units(UnitData.Faction.HUMAN)
 	$ArmyPickerPanel.visible = false
 
-
 func _on_robots_pressed() -> void:
 	load_units(UnitData.Faction.ROBOT)
 	$ArmyPickerPanel.visible = false
 
+func _on_undead_pressed() -> void:
+	load_units(UnitData.Faction.UNDEAD)
+	$ArmyPickerPanel.visible = false
 
 func load_units(faction: UnitData.Faction):
 	for child in grid.get_children():

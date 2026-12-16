@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="UnitData" format=3 uid="uid://dfcoefhcw3gso"]
+
+[ext_resource type="Script" uid="uid://cgwwpc3udlsdg" path="res://scripts/Units/UnitData.gd" id="1_nj6og"]
+[ext_resource type="Resource" uid="uid://ba6fuurfp0oc1" path="res://Resources/Units/Abilites/AbilityResources/UndeadRegen.tres" id="2_18mnk"]
+
+[resource]
+script = ExtResource("1_nj6og")
+unit_name = "Waiths"
+health_per_troop = 15
+troops = 2
+movement_range = 4
+speed = 60
+accuracy = 65
+damage = 10
+attacks = 1
+attack_range = 1
+min_attack_range = 1
+armor = 3
+point_cost = 18
+turn_start_passive = ExtResource("2_18mnk")
+faction = 2
+INFANTRY = true
+MELEE = true
+NIMBLE = true
+LIFEBLOOD = true
+metadata/_custom_type_script = "uid://cgwwpc3udlsdg"

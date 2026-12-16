@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://5b74ocnegga0"]
+
+[ext_resource type="Script" uid="uid://dbl28hhrs2yki" path="res://scripts/General/time_track_container.gd" id="1_mpb0e"]
+
+[node name="TimeTrackContainer" type="Control" unique_id=370971757]
+custom_minimum_size = Vector2(100, 120)
+custom_maximum_size = Vector2(100, 120)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -1820.0
+offset_bottom = -960.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mpb0e")
+
+[node name="Panel" type="Panel" parent="." unique_id=11350698]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel" unique_id=761469734]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Icon" type="TextureRect" parent="Panel/VBoxContainer" unique_id=1918132419]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Name" type="Label" parent="Panel/VBoxContainer" unique_id=540134835]
+custom_maximum_size = Vector2(-1, 20)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Name"
+horizontal_alignment = 1
+
+[node name="Button" type="Button" parent="." unique_id=958275218]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]

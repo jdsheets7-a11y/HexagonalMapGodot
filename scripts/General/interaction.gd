@@ -29,6 +29,13 @@ func _ready() -> void:
 	deselect()
 
 
+func _process(float) -> void:
+	if Input.is_action_just_pressed("AttackMode"):
+		%AttackToggle.button_pressed = !%AttackToggle.button_pressed
+	if Input.is_action_just_pressed("AbilityMode"):
+		%AbilityToggle.button_pressed = !%AbilityToggle.button_pressed
+
+
 func turn_start():
 	for unit in get_tree().get_nodes_in_group("units"):
 		unit.movement_remaining = unit.movement_range
@@ -62,7 +69,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		
 		elif Input.is_action_just_pressed("RightClick"):
 			match GameManager.game_state:
-				GameManager.GameState.TURN:
+				GameManager.GameState.ATTACK:
 					if hit_object.is_in_group("units"):
 						var attack_tiles = p_finder.find_attackable_tiles(
 							selected_unit.occupied_tile,
@@ -73,19 +80,22 @@ func _unhandled_input(event: InputEvent) -> void:
 							selected_unit.team)
 						
 						if not attack_tiles.has(hit_object.occupied_tile):
-							print("Target out of range")
+							print("No target found")
 							return
 						
 						GameManager.request_attack(selected_unit, hit_object)
-						
-					else:
-						if not p_finder.reachable_distances.has(hit_object):
-							print("Not enough movement")
-							return
-						
-						var distance = p_finder.reachable_distances[hit_object]
-						print("Distance: ", distance)
-						GameManager.request_move_unit(selected_unit, hit_object, distance)
+					
+				GameManager.GameState.TURN:
+					if not p_finder.reachable_distances.has(hit_object):
+						print("Not enough movement")
+						return
+					
+					var distance = p_finder.reachable_distances[hit_object]
+					print("Distance: ", distance)
+					GameManager.request_move_unit(selected_unit, hit_object, distance)
+				
+				GameManager.GameState.ABILITY:
+					selected_unit.data.ability.execute_ability(selected_unit, hit_object)
 				_:
 					pass
 
@@ -106,6 +116,10 @@ func attempt_select(hit):
 		highlight_tile(hit)
 	elif hit.is_in_group("units"):
 		select_unit(hit)
+		if GameManager.game_state == GameManager.GameState.TURN:
+			movement_mode()
+		elif GameManager.game_state == GameManager.GameState.ATTACK:
+			attack_mode()
 
 
 func deselect():
@@ -124,17 +138,24 @@ func select_unit(unit):
 	selected_tile = null
 	selected_unit = unit
 	hide_cursor(tile_cursor)
+
+
+func movement_mode():
+	var unit = selected_unit
 	if unit is Unit:
 		highlight_unit(unit)
-		var flying: bool = false
-		if unit.data.FLYING:
-			flying = true
 		unit_moves = p_finder.find_reachable_tiles(
 			unit.occupied_tile,
 			unit.movement_remaining,
-			flying)
+			unit.data.FLYING)
 		p_finder.highlight_movement_tiles(unit_moves)
 		
+		get_tree().current_scene.get_node("CameraParent/CameraPitch/Camera3D/HUD").update_inspector(unit)
+
+
+func attack_mode():
+	var unit = selected_unit
+	if unit is Unit:
 		attack_tiles = p_finder.find_attackable_tiles(
 			unit.occupied_tile, 
 			unit.data.attack_range,
@@ -143,8 +164,15 @@ func select_unit(unit):
 			unit.data.MELEE,
 			unit.team)
 		p_finder.highlight_attack_tiles(attack_tiles)
-		
-		get_tree().current_scene.get_node("CameraParent/CameraPitch/Camera3D/HUD").update_inspector(selected_unit)
+
+
+func ability_mode():
+	if selected_unit ==  null:
+		return
+	if selected_unit.data.ability == null:
+		return
+	var valid_tiles = selected_unit.data.ability.get_valid_tiles(selected_unit)
+	GameManager.p_finder.highlight_ability_tiles(valid_tiles)
 
 
 func highlight_tile(tile):
