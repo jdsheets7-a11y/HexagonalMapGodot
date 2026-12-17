@@ -1,0 +1,110 @@
+[gd_scene format=3 uid="uid://bgvt1wu77ylhv"]
+
+[ext_resource type="Script" uid="uid://b28iyxlwylpa5" path="res://scripts/General/camera_script.gd" id="1_18ig4"]
+[ext_resource type="Script" uid="uid://bdy82nphtcvus" path="res://scripts/General/pathfinder.gd" id="2_7s5hy"]
+[ext_resource type="PackedScene" uid="uid://ksjbnrm2cc4w" path="res://scenes/hud.tscn" id="2_xs4ih"]
+[ext_resource type="Resource" uid="uid://bbnfty2f3t1g1" path="res://Resources/Tiles/Desert.tres" id="4_1npfk"]
+[ext_resource type="Script" uid="uid://8c4mygj6ghrg" path="res://scripts/General/interaction.gd" id="4_6ytau"]
+[ext_resource type="Script" uid="uid://bjw6prx0uxiil" path="res://scripts/WorldGen/world_gen.gd" id="4_7s5hy"]
+[ext_resource type="PackedScene" uid="uid://grijaagmqw4" path="res://scenes/Units/prototype_unit.tscn" id="4_21xg8"]
+[ext_resource type="Script" uid="uid://0k8jgfy8cqfx" path="res://scripts/WorldGen/generation_settings.gd" id="4_icif4"]
+[ext_resource type="Resource" uid="uid://tkox1fxd324t" path="res://Resources/Tiles/Flat_Grassland.tres" id="5_6nmf6"]
+[ext_resource type="Script" uid="uid://rou5s5aylh75" path="res://scripts/WorldGen/tile_mesh_data.gd" id="5_iaegw"]
+[ext_resource type="PackedScene" uid="uid://b7wc00itifh8b" path="res://scenes/Terrain/wall.tscn" id="5_icif4"]
+[ext_resource type="PackedScene" uid="uid://xfek7g63xh87" path="res://scenes/Cursors/Objective.tscn" id="6_iaegw"]
+[ext_resource type="Resource" uid="uid://dldfjjhoeqrfu" path="res://Resources/Tiles/Grassland.tres" id="6_lk0vr"]
+[ext_resource type="Resource" uid="uid://3nrb2x1h7p1f" path="res://Resources/Tiles/Ocean.tres" id="7_f2kej"]
+[ext_resource type="PackedScene" uid="uid://bb3hit25an5ti" path="res://scenes/Cursors/path_overlay.tscn" id="8_2gh7q"]
+[ext_resource type="PackedScene" uid="uid://bmlm514w0iwkc" path="res://scenes/Cursors/attack_overlay.tscn" id="9_a5tct"]
+[ext_resource type="PackedScene" uid="uid://2aqfkdhpyn5b" path="res://scenes/Cursors/deploy_a_overlay.tscn" id="10_1npfk"]
+[ext_resource type="PackedScene" uid="uid://bx3bwg2s53tg0" path="res://scenes/Cursors/fog.tscn" id="11_6nmf6"]
+[ext_resource type="PackedScene" uid="uid://cbswyf58b8njj" path="res://scenes/Cursors/cover_overlay.tscn" id="12_lk0vr"]
+[ext_resource type="PackedScene" uid="uid://d3f616gt02pfy" path="res://scenes/Cursors/ability_overlay.tscn" id="13_f2kej"]
+[ext_resource type="PackedScene" uid="uid://xm2lgya4capr" path="res://scenes/Cursors/hexagon_cursor.tscn" id="16_3t3mo"]
+[ext_resource type="PackedScene" uid="uid://cqxjxq25t6wuy" path="res://scenes/Cursors/unit_cursor.tscn" id="17_a8ip2"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_2gh7q"]
+noise_type = 0
+frequency = 0.0125
+fractal_gain = 0.48
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_a5tct"]
+frequency = 0.0282
+fractal_gain = 0.735
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_uo2fv"]
+
+[sub_resource type="Resource" id="Resource_kxqg4"]
+script = ExtResource("4_icif4")
+tiles = Array[ExtResource("5_iaegw")]([ExtResource("6_lk0vr"), ExtResource("5_6nmf6"), ExtResource("4_1npfk")])
+biome_weights = Array[float]([0.0, 0.0, 0.0])
+map_shape = 1
+radius = 10
+biome_noise = SubResource("FastNoiseLite_2gh7q")
+heightmap_noise = SubResource("FastNoiseLite_a5tct")
+ocean_tile = ExtResource("7_f2kej")
+ocean_noise = SubResource("FastNoiseLite_uo2fv")
+authored_desert = ExtResource("4_1npfk")
+authored_grassland = ExtResource("6_lk0vr")
+authored_flat_grassland = ExtResource("5_6nmf6")
+metadata/_custom_type_script = "uid://0k8jgfy8cqfx"
+
+[sub_resource type="Environment" id="Environment_mf2rh"]
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_vdmbh"]
+
+[node name="World" type="Node3D" unique_id=1894040215]
+
+[node name="CameraParent" type="Node3D" parent="." unique_id=1559763008]
+
+[node name="CameraPitch" type="Node3D" parent="CameraParent" unique_id=799615196]
+
+[node name="Camera3D" type="Camera3D" parent="CameraParent/CameraPitch" unique_id=1813276237]
+transform = Transform3D(1, 0, 0, 0, 0.99853665, -0.054078814, 0, 0.054078814, 0.99853665, 0, 0, 0)
+script = ExtResource("1_18ig4")
+metadata/_custom_type_script = "uid://b28iyxlwylpa5"
+
+[node name="HUD" parent="CameraParent/CameraPitch/Camera3D" unique_id=1328154449 instance=ExtResource("2_xs4ih")]
+
+[node name="Builder" type="Node" parent="." unique_id=284585723]
+
+[node name="WorldGenerator" type="Node" parent="Builder" unique_id=617849237 node_paths=PackedStringArray("tile_parent", "p_finder")]
+script = ExtResource("4_7s5hy")
+settings = SubResource("Resource_kxqg4")
+tile_parent = NodePath("../../Scene/TileParent")
+p_finder = NodePath("../Pathfinder")
+proto_unit = ExtResource("4_21xg8")
+wall_scene = ExtResource("5_icif4")
+objective_scene = ExtResource("6_iaegw")
+metadata/_custom_type_script = "uid://bjw6prx0uxiil"
+
+[node name="Pathfinder" type="Node" parent="Builder" unique_id=938104128]
+script = ExtResource("2_7s5hy")
+highlight_marker = ExtResource("8_2gh7q")
+attack_marker = ExtResource("9_a5tct")
+deploy_marker = ExtResource("10_1npfk")
+fog = ExtResource("11_6nmf6")
+cover_marker = ExtResource("12_lk0vr")
+ability_marker = ExtResource("13_f2kej")
+metadata/_custom_type_script = "uid://bdy82nphtcvus"
+
+[node name="interaction_tracker" type="Node3D" parent="Builder" unique_id=1819501341 node_paths=PackedStringArray("main_camera", "p_finder")]
+script = ExtResource("4_6ytau")
+tile_cursor_scene = ExtResource("16_3t3mo")
+unit_cursor_scene = ExtResource("17_a8ip2")
+main_camera = NodePath("../../CameraParent/CameraPitch/Camera3D")
+p_finder = NodePath("../Pathfinder")
+metadata/_custom_type_script = "uid://8c4mygj6ghrg"
+
+[node name="Scene" type="Node3D" parent="." unique_id=1323444046]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Scene" unique_id=508912767]
+environment = SubResource("Environment_mf2rh")
+camera_attributes = SubResource("CameraAttributesPractical_vdmbh")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Scene" unique_id=1944731573]
+transform = Transform3D(0.17364822, -0.6330222, 0.7544065, 0, 0.76604444, 0.6427876, -0.9848077, -0.11161892, 0.13302225, 0, 0, 0)
+directional_shadow_mode = 0
+sky_mode = 1
+
+[node name="TileParent" type="Node3D" parent="Scene" unique_id=1651436889]

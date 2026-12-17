@@ -1,0 +1,480 @@
+[gd_scene format=3 uid="uid://ksjbnrm2cc4w"]
+
+[ext_resource type="Script" uid="uid://diiskm44fk6ox" path="res://scripts/General/HUD.gd" id="1_uo2fv"]
+[ext_resource type="Theme" uid="uid://b1q5dev6y6ysl" path="res://Themes/button.tres" id="2_047uy"]
+[ext_resource type="Shader" uid="uid://be78judbki72e" path="res://assets/Shaders/Metal.gdshader" id="3_5pdws"]
+[ext_resource type="Shader" uid="uid://b68q7k0kiw5cf" path="res://assets/Shaders/New_Indent.gdshader" id="4_hd3ao"]
+[ext_resource type="FontVariation" uid="uid://b32ynkefuyblc" path="res://assets/Fonts/Spaced_out_Stamped.tres" id="5_0i1j5"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uo2fv"]
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.4375281, 0.44014165, 0.4752037, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.07847542, 0.08917663, 0.13919395, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_uo2fv"]
+allow_unpress = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mf2rh"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vdmbh"]
+shader = ExtResource("3_5pdws")
+shader_parameter/steel_color = Color(0.52, 0.54, 0.53, 1)
+shader_parameter/grain_strength = 0.025
+shader_parameter/lighting_strength = 0.12
+shader_parameter/grain_scale = 450.0
+shader_parameter/corner_radius = 20.0
+shader_parameter/rect_size = Vector2(375, 750)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1npfk"]
+shader = ExtResource("4_hd3ao")
+shader_parameter/highlight_width = 0.5
+shader_parameter/shadow_width = 2.5
+shader_parameter/bevel_strength = 0.7500000111759
+shader_parameter/face_color = Color(0.46, 0.48, 0.47, 1)
+shader_parameter/highlight_color = Color(0.84, 0.87, 0.85, 1)
+shader_parameter/shadow_color = Color(0.24, 0.27, 0.26, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6nmf6"]
+shader = ExtResource("4_hd3ao")
+shader_parameter/highlight_width = 0.5
+shader_parameter/shadow_width = 2.5
+shader_parameter/bevel_strength = 0.75
+shader_parameter/face_color = Color(0.46, 0.48, 0.47, 1)
+shader_parameter/highlight_color = Color(0.84, 0.87, 0.85, 1)
+shader_parameter/shadow_color = Color(0.24, 0.27, 0.26, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_a8ip2"]
+shader = ExtResource("4_hd3ao")
+shader_parameter/highlight_width = 0.5
+shader_parameter/shadow_width = 2.5
+shader_parameter/bevel_strength = 0.75
+shader_parameter/face_color = Color(0.46, 0.48, 0.47, 1)
+shader_parameter/highlight_color = Color(0.84, 0.87, 0.85, 1)
+shader_parameter/shadow_color = Color(0.24, 0.27, 0.26, 1)
+
+[node name="HUD" type="CanvasLayer" unique_id=1328154449]
+layer = 2
+script = ExtResource("1_uo2fv")
+
+[node name="Buttons" type="VBoxContainer" parent="." unique_id=590147271]
+custom_minimum_size = Vector2(200, 200)
+anchors_preset = -1
+anchor_left = 0.896
+anchor_top = 0.81500006
+anchor_right = 0.95
+anchor_bottom = 0.95
+offset_left = 102.83984
+offset_top = 146.79993
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="AbilityToggle" type="CheckButton" parent="Buttons" unique_id=1053936854]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87058824, 0.87058824, 0.9098039, 1)
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+theme_override_styles/normal = SubResource("StyleBoxFlat_uo2fv")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_uo2fv")
+theme_override_styles/hover = SubResource("StyleBoxFlat_uo2fv")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_uo2fv")
+button_group = SubResource("ButtonGroup_uo2fv")
+text = "Ability"
+
+[node name="AttackToggle" type="CheckButton" parent="Buttons" unique_id=853044742]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87058824, 0.87058824, 0.9098039, 1)
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+theme_override_styles/normal = SubResource("StyleBoxFlat_uo2fv")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_uo2fv")
+theme_override_styles/hover = SubResource("StyleBoxFlat_uo2fv")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_uo2fv")
+button_group = SubResource("ButtonGroup_uo2fv")
+text = "Attack"
+
+[node name="End Turn" type="Button" parent="Buttons" unique_id=1924547031]
+layout_mode = 2
+offset_transform_enabled = true
+focus_mode = 0
+theme_override_colors/font_color = Color(0.87058824, 0.87058824, 0.9098039, 1)
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+theme_override_styles/normal = SubResource("StyleBoxFlat_uo2fv")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_uo2fv")
+theme_override_styles/hover = SubResource("StyleBoxFlat_uo2fv")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_uo2fv")
+text = "End turn
+"
+metadata/_edit_use_anchors_ = true
+
+[node name="DeployPanel" type="Panel" parent="." unique_id=1765729023]
+custom_minimum_size = Vector2(320, 720)
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mf2rh")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="DeployPanel" unique_id=1996806924]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="DeployPanel/VBoxContainer" unique_id=90290221]
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+text = "Your Army"
+horizontal_alignment = 1
+
+[node name="ArmyList" type="ItemList" parent="DeployPanel/VBoxContainer" unique_id=1106442920]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 32
+
+[node name="ReadyUp" type="Button" parent="DeployPanel/VBoxContainer" unique_id=486920174]
+custom_minimum_size = Vector2(100, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+theme = ExtResource("2_047uy")
+theme_override_font_sizes/font_size = 24
+text = "Ready"
+
+[node name="Inspector" type="ColorRect" parent="." unique_id=382792591]
+z_index = 10
+material = SubResource("ShaderMaterial_vdmbh")
+custom_minimum_size = Vector2(180, 750)
+anchors_preset = -1
+anchor_left = 0.00026041668
+anchor_top = 0.14583333
+anchor_right = 0.19557291
+anchor_bottom = 0.8402778
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.52156866, 0.5372549, 0.5294118, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Inspector" unique_id=630133465]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Inspector/VBoxContainer" unique_id=1274721801]
+layout_mode = 2
+
+[node name="Labels" type="VBoxContainer" parent="Inspector/VBoxContainer/HBoxContainer" unique_id=1074394577]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="Health" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Labels" unique_id=190262089]
+material = SubResource("ShaderMaterial_1npfk")
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+text = "Health:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Armor" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Labels" unique_id=1371761711]
+material = SubResource("ShaderMaterial_1npfk")
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+text = "Armor:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Troops" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Labels" unique_id=362239914]
+material = SubResource("ShaderMaterial_1npfk")
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.64049953, 0.63285697, 0.6213932, 1)
+theme_override_colors/font_shadow_color = Color(0.20814109, 0.20487949, 0.19835648, 1)
+theme_override_colors/font_outline_color = Color(0.15435892, 0.15085769, 0.14560351, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+text = "TROOPS:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Movement" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Labels" unique_id=972363753]
+material = SubResource("ShaderMaterial_1npfk")
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+text = "Movement:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Damage" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Labels" unique_id=866345180]
+material = SubResource("ShaderMaterial_1npfk")
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+text = "Damage:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Accuracy" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Labels" unique_id=700408636]
+material = SubResource("ShaderMaterial_1npfk")
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+text = "ACCURACY:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Armor Pen" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Labels" unique_id=716920495]
+material = SubResource("ShaderMaterial_1npfk")
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+text = "Armor Pen:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Range" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Labels" unique_id=898959357]
+material = SubResource("ShaderMaterial_1npfk")
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+text = "RANGE:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Attacks" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Labels" unique_id=1840592428]
+material = SubResource("ShaderMaterial_1npfk")
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+text = "ATTACKS:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Values" type="VBoxContainer" parent="Inspector/VBoxContainer/HBoxContainer" unique_id=973112468]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+
+[node name="HealthVal" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Values" unique_id=1738733986]
+material = SubResource("ShaderMaterial_6nmf6")
+custom_minimum_size = Vector2(50, 65)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+vertical_alignment = 1
+
+[node name="ArmorVal" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Values" unique_id=1565721703]
+material = SubResource("ShaderMaterial_6nmf6")
+custom_minimum_size = Vector2(50, 65)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+vertical_alignment = 1
+
+[node name="TroopsVal" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Values" unique_id=464651956]
+material = SubResource("ShaderMaterial_6nmf6")
+custom_minimum_size = Vector2(50, 65)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+vertical_alignment = 1
+
+[node name="MovementVal" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Values" unique_id=1694067658]
+material = SubResource("ShaderMaterial_6nmf6")
+custom_minimum_size = Vector2(50, 65)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+vertical_alignment = 1
+
+[node name="DamageVal" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Values" unique_id=1283549418]
+material = SubResource("ShaderMaterial_6nmf6")
+custom_minimum_size = Vector2(50, 65)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+vertical_alignment = 1
+
+[node name="AccuracyVal" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Values" unique_id=364720259]
+material = SubResource("ShaderMaterial_6nmf6")
+custom_minimum_size = Vector2(50, 65)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+vertical_alignment = 1
+
+[node name="ArmorPenVal" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Values" unique_id=1381389041]
+material = SubResource("ShaderMaterial_6nmf6")
+custom_minimum_size = Vector2(50, 65)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+vertical_alignment = 1
+
+[node name="RangeVal" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Values" unique_id=1419144859]
+material = SubResource("ShaderMaterial_6nmf6")
+custom_minimum_size = Vector2(50, 65)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+vertical_alignment = 1
+
+[node name="AttacksVal" type="Label" parent="Inspector/VBoxContainer/HBoxContainer/Values" unique_id=870374325]
+material = SubResource("ShaderMaterial_6nmf6")
+custom_minimum_size = Vector2(50, 65)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 48
+vertical_alignment = 1
+
+[node name="Keywords" type="GridContainer" parent="Inspector/VBoxContainer" unique_id=65953517]
+material = SubResource("ShaderMaterial_a8ip2")
+custom_minimum_size = Vector2(250, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 3
+theme_override_constants/h_separation = 40
+columns = 2
+
+[node name="Label" type="Label" parent="Inspector/VBoxContainer/Keywords" unique_id=1654051332]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Keyword"
+horizontal_alignment = 1
+
+[node name="HitIndicator" type="ColorRect" parent="." unique_id=225242829]
+visible = false
+anchors_preset = -1
+anchor_left = 0.46100003
+anchor_right = 0.53900003
+anchor_bottom = 0.13900001
+offset_left = -0.08001709
+offset_top = 100.0
+offset_right = 0.079956055
+offset_bottom = 99.91999
+grow_vertical = 2
+color = Color(0.44705883, 0.44705883, 0.44705883, 1)
+
+[node name="HitLabel" type="Label" parent="HitIndicator" unique_id=974379702]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+
+[node name="TurnOrder" type="Panel" parent="." unique_id=391883030]
+custom_minimum_size = Vector2(0, 150)
+custom_maximum_size = Vector2(1200, -1)
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="TurnOrder" unique_id=94838541]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="TurnOrder/VBoxContainer" unique_id=1403670200]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="TimeTrackerGrid" type="GridContainer" parent="TurnOrder/VBoxContainer" unique_id=468274647]
+layout_mode = 2
+size_flags_vertical = 3
+columns = 10
+
+[node name="ScorePanel" type="Panel" parent="." unique_id=1778539806]
+custom_minimum_size = Vector2(200, 80)
+anchors_preset = -1
+anchor_left = 0.01
+anchor_top = 0.01
+anchor_right = 0.104
+anchor_bottom = 0.074
+offset_right = 0.31999207
+offset_bottom = 0.08000183
+
+[node name="Box" type="HBoxContainer" parent="ScorePanel" unique_id=1896834558]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Round" type="Label" parent="ScorePanel/Box" unique_id=277629481]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 72
+text = "1"
+horizontal_alignment = 1
+
+[node name="YourScore" type="Label" parent="ScorePanel/Box" unique_id=671187986]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.24201682, 0.2904311, 0.90269834, 1)
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 72
+text = "10"
+horizontal_alignment = 1
+
+[node name="EnemyScore" type="Label" parent="ScorePanel/Box" unique_id=1363286972]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.8604103, 0.13638607, 0, 1)
+theme_override_fonts/font = ExtResource("5_0i1j5")
+theme_override_font_sizes/font_size = 72
+text = "5"
+horizontal_alignment = 1
+
+[connection signal="toggled" from="Buttons/AbilityToggle" to="." method="_on_ability_toggled"]
+[connection signal="toggled" from="Buttons/AttackToggle" to="." method="_on_attack_toggled"]
+[connection signal="pressed" from="Buttons/End Turn" to="." method="_on_end_turn_pressed"]
+[connection signal="pressed" from="DeployPanel/VBoxContainer/ReadyUp" to="." method="_on_ready_up_pressed"]

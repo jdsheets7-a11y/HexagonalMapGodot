@@ -4,7 +4,6 @@ class_name WORLD
 @export var settings: GenerationSettings
 
 @export_category("Dependencies")
-@export var object_placer: ObjectPlacer
 @export var tile_parent: Node3D
 @export var p_finder: PATHFINDER
 
@@ -95,9 +94,9 @@ func generate_world():
 		factory.modify_terrain()
 	
 	## Spawn villages
-	if settings.spawn_villages:
-		var placeable = get_placeable_tiles()
-		object_placer.place_villages(placeable, settings.spacing)
+	#if settings.spawn_villages:
+		#var placeable = get_placeable_tiles()
+		#object_placer.place_villages(placeable, settings.spacing)
 
 
 ## Ignore buffer and ocean to return for object placer

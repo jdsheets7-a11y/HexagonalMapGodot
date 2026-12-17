@@ -29,13 +29,6 @@ func _ready() -> void:
 	deselect()
 
 
-func _process(float) -> void:
-	if Input.is_action_just_pressed("AttackMode"):
-		%AttackToggle.button_pressed = !%AttackToggle.button_pressed
-	if Input.is_action_just_pressed("AbilityMode"):
-		%AbilityToggle.button_pressed = !%AbilityToggle.button_pressed
-
-
 func turn_start():
 	for unit in get_tree().get_nodes_in_group("units"):
 		unit.movement_remaining = unit.movement_range

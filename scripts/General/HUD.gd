@@ -41,6 +41,13 @@ func _ready():
 	update_scores(0, 0)
 
 
+func _process(float) -> void:
+	if Input.is_action_just_pressed("AttackMode"):
+		%AttackToggle.button_pressed = !%AttackToggle.button_pressed
+	if Input.is_action_just_pressed("AbilityMode"):
+		%AbilityToggle.button_pressed = !%AbilityToggle.button_pressed
+
+
 func update_inspector(unit):
 	var data : UnitData
 	val.get_node("HealthVal").text = str(unit.health_remaining) \

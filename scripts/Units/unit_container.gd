@@ -9,6 +9,5 @@ signal unit_selected(data)
 @onready var points = $Panel/VBoxContainer/HBoxContainer/Points
 
 
-
 func _on_button_pressed():
 	unit_selected.emit(data)

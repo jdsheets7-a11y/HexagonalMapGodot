@@ -427,8 +427,8 @@ func end_turn():
 		turn_order_list.push_back(turn_order_list.pop_front())
 		hud.update_time_track()
 	
-	hud.get_node("Buttons/VBox/AttackToggle").button_pressed = false
-	hud.get_node("Buttons/VBox/AbilityToggle").button_pressed = false
+	hud.get_node("Buttons/AttackToggle").button_pressed = false
+	hud.get_node("Buttons/AbilityToggle").button_pressed = false
 	game_state = GameState.TURN
 	interaction.deselect()
 	
